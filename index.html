@@ -583,8 +583,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @layer research-map {
 .spatial-diagram { container: spatial / inline-size; }
 .sp-canvas, .sp-canvas *, .sp-canvas *::before, .sp-canvas *::after { box-sizing: border-box; }
-.sp-canvas { --wide: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 1.05rem; position: relative; isolation: isolate; padding-block: .32rem .48rem; }
-.sp-track-titles { display: grid; grid-template-columns: minmax(0,1fr); gap: .66rem; padding-inline: 1.05rem .92rem; }
+.rm-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  min-inline-size: 0;
+}
+.rm-scroll:focus-visible { outline: 2px solid var(--sp-blue); outline-offset: 2px; }
+.rm-layout { min-inline-size: 52rem; container-type: inline-size; }
+.sp-canvas {
+  position: relative;
+  isolation: isolate;
+  min-block-size: calc(var(--rm-footer-start) + var(--rm-footer-size));
+  padding-block-start: var(--rm-footer-start);
+}
 .sp-track-name {
   inline-size: max-content;
   max-inline-size: 100%;
@@ -594,13 +605,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .sp-track-neuro { color: var(--sp-orange); }
 .sp-track-ml { color: var(--sp-blue); }
-.sp-group { display: grid; gap: .92rem; min-inline-size: 0; }
-.sp-sources, .sp-branches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .52rem; padding-inline: .83rem; min-inline-size: 0; }
-.sp-sources > [data-place="source-neuro"] { grid-column: 1; }
-.sp-sources > [data-place="source-ml"], .sp-branches > :is([data-key="uncertainty"],[data-key="active-learning"]) { grid-column: 2; }
-.sp-branches > [data-key="fairness"] { grid-column: 1; grid-row: 1; }
-.sp-branches > [data-key="active-learning"] { grid-row: 1; }
-.sp-joins { padding-inline: .86rem; display: grid; justify-items: center; }
 .sp-wires { position: absolute; z-index: -1; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; overflow: visible; }
 .sp-wire { fill: none; stroke: var(--sp-color); stroke-width: 2.35px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .sp-rail { stroke-width: 3.65px; }
@@ -620,106 +624,79 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sp-ml, .sp-node[data-field="ml"] { --sp-color: var(--sp-blue); --rd-node-color: var(--sp-blue); }
 .sp-node[data-field="mixed"] { --rd-node-color: var(--sp-mixed); }
 .spatial-diagram .sp-node { min-inline-size: 0; }
-.spatial-diagram .sp-node > .rm-trigger {
-  display: grid;
-  grid-template-columns: 1.35rem minmax(0,1fr);
-  column-gap: .35rem;
-  align-items: start;
-  min-inline-size: 0;
-  min-block-size: 2.75rem;
-  padding: .28rem 0;
-}
-.spatial-diagram .sp-node > .rm-trigger .rd-dot { grid-area: 1/1; justify-self: center; align-self: start; margin-block-start: .28rem; }
-.spatial-diagram .sp-node > .rm-trigger .rd-label { grid-area: 1/2; min-inline-size: 0; line-height: 1.18; font-size: .88rem; font-weight: 660; }
+.spatial-diagram .sp-node > .rm-trigger .rd-label { line-height: 1.18; font-size: .88rem; font-weight: 660; }
 .rm-word { white-space: nowrap; }
-.spatial-diagram .sp-node[data-place="source-ml"] > .rm-trigger { grid-template-columns: minmax(0,1fr) 1.35rem; text-align: end; }
-.spatial-diagram .sp-node[data-place="source-ml"] > .rm-trigger .rd-dot { grid-area: 1/2; }
-.spatial-diagram .sp-node[data-place="source-ml"] > .rm-trigger .rd-label { grid-area: 1/1; }
-.spatial-diagram .sp-joins .sp-node > .rm-trigger,
-.spatial-diagram .sp-branches .sp-node > .rm-trigger {
-  grid-template-columns: minmax(0,1fr) 1.35rem;
-  grid-template-rows: .95rem auto;
+.spatial-diagram .sp-node[data-place="join"] .rd-label { font-weight: 750; }
+.sp-track-titles, .sp-group, .sp-sources, .sp-joins, .sp-branches { display: contents; }
+.sp-track-name {
+  position: absolute;
+  inset-inline-start: 0;
+  translate: 0 -50%;
+  max-inline-size: 21.7%;
+  font-size: clamp(1.65rem, 1.03rem + 1.43cqi, 2.3rem);
+}
+.sp-track-neuro { inset-block-start: 6rem; }
+.sp-track-ml { inset-block-start: 14.35rem; }
+.spatial-diagram .sp-canvas .sp-node {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: 0;
+  block-size: 0;
+}
+.spatial-diagram .sp-canvas .sp-attention-anchor > .rd-dot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate: -50% -50%;
+}
+.spatial-diagram .sp-canvas .sp-node > .rm-trigger {
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate: -50% -50%;
+  display: block;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  text-align: center;
+  overflow: visible;
+}
+.spatial-diagram .sp-canvas .sp-node > .rm-trigger .rd-dot {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  margin: 0;
+  translate: -50% -50%;
+}
+.spatial-diagram .sp-canvas .sp-node > .rm-trigger .rd-label {
+  position: absolute;
+  margin: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: block;
+  inline-size: max-content;
+  max-inline-size: min(8.2rem, 12.5cqi);
   text-align: center;
 }
-.spatial-diagram .sp-joins .sp-node > .rm-trigger { grid-template-columns: minmax(0,1fr); }
-.spatial-diagram .sp-joins .sp-node > .rm-trigger .rd-dot,
-.spatial-diagram .sp-branches .sp-node > .rm-trigger .rd-dot { grid-area: 1/1; align-self: center; margin: 0; }
-.spatial-diagram .sp-branches :is([data-key="uncertainty"],[data-key="active-learning"]) > .rm-trigger .rd-dot { grid-area: 1/2; }
-.spatial-diagram .sp-joins .sp-node > .rm-trigger .rd-label,
-.spatial-diagram .sp-branches .sp-node > .rm-trigger .rd-label { grid-area: 2/1/3/-1; margin-block-start: .35rem; }
-.spatial-diagram .sp-branches :is([data-key="uncertainty"],[data-key="active-learning"]) > .rm-trigger { text-align: end; }
-.spatial-diagram .sp-node[data-place="join"] .rd-label { font-weight: 750; }
-@container spatial (min-width: 52rem) {
-  .sp-canvas { --wide: 1; display: block; min-block-size: calc(var(--rm-footer-start) + var(--rm-footer-size)); padding-block: var(--rm-footer-start) 0; }
-  .sp-track-titles, .sp-group, .sp-sources, .sp-joins, .sp-branches { display: contents; }
-  .sp-track-name {
-    position: absolute;
-    inset-inline-start: 0;
-    translate: 0 -50%;
-    max-inline-size: 21.7%;
-    font-size: clamp(1.65rem, 1.03rem + 1.43cqi, 2.3rem);
-  }
-  .sp-track-neuro { inset-block-start: 6rem; }
-  .sp-track-ml { inset-block-start: 14.35rem; }
-  .spatial-diagram .sp-canvas .sp-node {
-    position: absolute;
-    inset-inline-start: var(--x);
-    inset-block-start: var(--y);
-    inline-size: 0;
-    block-size: 0;
-  }
-  .spatial-diagram .sp-canvas .sp-attention-anchor > .rd-dot {
-    position: absolute;
-    inset: 0 auto auto 0;
-    translate: -50% -50%;
-  }
-  .spatial-diagram .sp-canvas .sp-node > .rm-trigger {
-    position: absolute;
-    inset: 0 auto auto 0;
-    translate: -50% -50%;
-    display: block;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    min-block-size: 2.75rem;
-    padding: 0;
-    text-align: center;
-    overflow: visible;
-  }
-  .spatial-diagram .sp-canvas .sp-node > .rm-trigger .rd-dot {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-start: 50%;
-    margin: 0;
-    translate: -50% -50%;
-  }
-  .spatial-diagram .sp-canvas .sp-node > .rm-trigger .rd-label {
-    position: absolute;
-    margin: 0;
-    inset-inline-start: 50%;
-    translate: -50% 0;
-    display: block;
-    inline-size: max-content;
-    max-inline-size: min(8.2rem, 12.5cqi);
-    text-align: center;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-place="source-neuro"] > .rm-trigger .rd-label,
-  .spatial-diagram .sp-canvas .sp-node[data-key="decide-root"] > .rm-trigger .rd-label { inset-block-end: calc(50% + .84rem); }
-  .spatial-diagram .sp-canvas .sp-node[data-key="irl"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% - 1.26rem);
-    inset-block-end: calc(50% + .8rem);
-    translate: -100% 0;
-    max-inline-size: min(8.2rem, 10.2cqi);
-    text-align: end;
-  }
-  .spatial-diagram .sp-canvas .sp-node:is([data-key="bias"],[data-key="video"],[data-key="speech"],[data-place="branch"]) > .rm-trigger .rd-label { inset-block-start: calc(50% + .84rem); }
-  .spatial-diagram .sp-canvas .sp-node[data-place="join"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% + .78rem);
-    inset-block-start: 50%;
-    translate: 0 -50%;
-    max-inline-size: min(8rem,9.5cqi);
-    text-align: start;
-  }
-  }
+.spatial-diagram .sp-canvas .sp-node[data-place="source-neuro"] > .rm-trigger .rd-label,
+.spatial-diagram .sp-canvas .sp-node[data-key="decide-root"] > .rm-trigger .rd-label { inset-block-end: calc(50% + .84rem); }
+.spatial-diagram .sp-canvas .sp-node[data-key="irl"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% - 1.26rem);
+  inset-block-end: calc(50% + .8rem);
+  translate: -100% 0;
+  max-inline-size: min(8.2rem, 10.2cqi);
+  text-align: end;
+}
+.spatial-diagram .sp-canvas .sp-node:is([data-key="bias"],[data-key="video"],[data-key="speech"],[data-place="branch"]) > .rm-trigger .rd-label { inset-block-start: calc(50% + .84rem); }
+.spatial-diagram .sp-canvas .sp-node[data-place="join"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% + .78rem);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  max-inline-size: min(8rem,9.5cqi);
+  text-align: start;
+}
+
+
 .sp-header { padding-block: 1.55rem .8rem; }
 .sp-header h1 { font-family: var(--sp-serif, "Newsreader", Georgia, serif); }
 .sp-header button[hidden] { display: none; }
@@ -734,8 +711,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   border-radius: .7rem;
   background: var(--sp-paper);
 }
-.rm-scroll { min-block-size: 0; }
-.rm-reader-slot { --reader-block-size: 9.55rem; --reader-follow-selection: 1; margin-block-start: .68rem; }
+.rm-reader-slot { --reader-block-size: 12.4rem; --reader-follow-selection: 1; margin-block-start: .68rem; }
 .rm-board [data-reader-panel] { --reader-applied: var(--sp-blue); }
 .rm-board [data-reader-body] { grid-row: 2; }
 .rm-board [data-reader-body] h4 { margin: .1rem 0 .16rem; font-size: .88rem; }
@@ -824,7 +800,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media (any-hover: hover) and (any-pointer: fine) {
   :root[data-rd-motion-ready] .rm-trigger:hover .mf-dashes { animation-play-state: paused; }
 }
-.sp-group:is([data-group="motion"], [data-group="neurons"]) { row-gap: 1.28rem; }
 .sp-flow-output { display: contents; }
 .sp-node[data-key="causal"] { translate: var(--rm-flow-shift, 0px) 0; }
 .rm-applied { margin: 1.05rem .6rem .25rem; color: var(--sp-ink); }
@@ -878,108 +853,86 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .rm-app-node .rd-label { font-size: .83rem; font-weight: 640; line-height: 1.19; }
 .rm-app-wire { stroke-width: 1.65px; }
-@container spatial (max-width: 51.99rem) {
-  .rm-scroll {
-    max-block-size: min(48svh, calc(100svh - 18rem), 28rem);
-    overflow-y: auto;
-    overscroll-behavior-block: contain;
-    scrollbar-gutter: stable;
-  }
-  .sp-canvas { padding-inline: 0 .06rem; }
-  .rm-reader-slot { --reader-block-size: 12.4rem; }
-  .sp-group[data-group="attention"] {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 1.1rem .52rem;
-    padding-inline: .83rem;
-  }
-  .sp-group[data-group="attention"] > .sp-sources { display: contents; }
-  .sp-group[data-group="attention"] [data-key="attention"] { grid-area: 1 / 1; }
-  .sp-group[data-group="attention"] [data-key="attention"] > .rm-trigger {
-    grid-template-columns: 1.35rem minmax(0,1fr);
-    grid-template-rows: auto 1.24rem;
-    row-gap: .88rem;
-    inline-size: 100%;
-    text-align: start;
-  }
-  .sp-group[data-group="attention"] [data-key="attention"] .rd-label { grid-area: 1 / 1 / 2 / -1; }
-  .sp-group[data-group="attention"] [data-key="attention"] .rd-dot { grid-area: 2 / 1; margin: 0; align-self: center; }
-  .sp-group[data-group="attention"] .sp-attention-anchor {
-    grid-area: 2 / 2;
-    justify-self: end;
-    inline-size: 1.35rem;
-    padding-block-start: 5.23rem;
-  }
-  .sp-group[data-group="attention"] [data-key="speech"] { grid-area: 3 / 2; }
-  .sp-group[data-group="beliefs"] { row-gap: 1.52rem; }
-  .sp-group[data-group="foundation"] .sp-sources > .sp-node[data-key="decide-root"] { grid-column: 1 / -1; }
-  .sp-group[data-group="foundation"] .sp-node[data-key="decide-root"] > .rm-trigger { inline-size: 100%; }
-  .sp-group[data-group="beliefs"] .sp-joins .sp-node {
-    justify-self: start;
-    max-inline-size: min(71%, 15.8rem);
-    margin-inline-start: 1.05rem;
-  }
-  .sp-group[data-group="beliefs"] .sp-joins .rm-trigger { max-inline-size: 100%; }
-  .spatial-diagram .sp-joins .sp-node[data-key="beliefs"] > .rm-trigger .rd-label { margin-block-start: 1.03rem; }
-  .spatial-diagram .sp-joins .sp-node[data-key="neurons"] > .rm-trigger .rd-label,
-  .spatial-diagram .sp-branches .sp-node[data-state="active"] > .rm-trigger .rd-label {
-    margin-block-start: 1.14rem;
-  }
-  .spatial-diagram .sp-node[data-key="speech"] > .rm-trigger { column-gap: .8rem; }
-  .sp-group:is([data-group="motion"], [data-group="neurons"], [data-group="beliefs"])
-    .sp-sources .rm-trigger { grid-template-rows: auto 1.24rem; row-gap: .27rem; }
-  .sp-group:is([data-group="motion"], [data-group="neurons"], [data-group="beliefs"])
-    .sp-sources .rm-trigger .rd-dot { grid-row: 2; margin: 0; align-self: center; }
-  .spatial-diagram .sp-node[data-key="neuro-beliefs"] > .rm-trigger .rd-label {
-    grid-area: 1 / 1 / 2 / -1;
-    inline-size: calc(100% + .9rem);
-  }
-  .sp-group[data-group="motion"] {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    column-gap: .52rem;
-    padding-inline: .83rem;
-  }
-  .sp-group[data-group="motion"] > :is(.sp-sources, .sp-joins) { display: contents; }
-  .sp-group[data-group="motion"] .sp-node[data-key="motion"] { grid-area: 1 / 1; }
-  .sp-group[data-group="motion"] .sp-node[data-key="causal"] { grid-area: 2 / 1 / 3 / -1; justify-self: center; }
-  .sp-group[data-group="motion"] .sp-node[data-key="causal"] > .rm-trigger {
-    position: relative;
-    inline-size: 2.75rem;
-  }
-  .sp-group[data-group="motion"] .sp-node[data-key="causal"] > .rm-trigger .rd-label {
-    position: absolute;
-    grid-area: auto;
-    inset-inline-start: calc(50% + .9rem);
-    inset-block-end: calc(100% + .05rem);
-    inline-size: max-content;
-    max-inline-size: min(6.8rem, 32cqi);
-    margin: 0;
-    text-align: start;
-  }
-  .sp-group[data-group="motion"] .sp-node[data-key="video"] { grid-area: 3 / 2; }
-  .sp-group[data-group="motion"] .sp-node[data-key="video"] > .rm-trigger {
-    inline-size: 100%;
-    grid-template-rows: 1.24rem auto;
-  }
-  .sp-group[data-group="motion"] .sp-node[data-key="video"] > .rm-trigger .rd-label {
-    grid-area: 2 / 1 / 3 / -1;
-    margin-block-start: 1rem;
-  }
+
+.sp-track-name { translate: 0 calc(-50% + var(--mf-title-shift,0px)); }
+.rm-applied { margin: .15rem .3rem 0 44.6%; }
+.rm-applied-grid { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(9.55rem,1fr); }
+.spatial-diagram .sp-canvas .sp-node[data-key="attention"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% + .6rem);
+  inset-block-end: calc(50% + 1.65rem);
 }
-@container spatial (max-width: 26rem) {
-  .rm-app-node[data-key="app-rec"] { grid-column: 1 / -1; }
+.spatial-diagram .sp-canvas .sp-node:is([data-key="motion"], [data-key="spatial"], [data-key="wiring"]) > .rm-trigger .rd-label {
+  inset-block-end: calc(50% + 1.45rem);
 }
+.spatial-diagram .sp-canvas .sp-node[data-key="wiring"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% + 1rem);
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="video"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% - .88rem);
+  inset-block-start: calc(50% + 1.16rem);
+  translate: -100% 0;
+  text-align: end;
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="bias"] > .rm-trigger .rd-label {
+  inset-block-start: calc(50% + 1.46rem);
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="spatial"] > .rm-trigger .rd-label { max-inline-size: 8.5cqi; }
+.spatial-diagram .sp-canvas .sp-node[data-key="speech"] > .rm-trigger .rd-label { max-inline-size: 8.45cqi; }
+.spatial-diagram .sp-canvas .sp-node:is([data-key="video"], [data-key="bias"], [data-key="motion"]) > .rm-trigger .rd-label {
+  max-inline-size: 10.2cqi;
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="neuro-beliefs"] > .rm-trigger .rd-label {
+  inset-inline-start: auto;
+  inset-inline-end: calc(50% - 4.6cqi);
+  inset-block-end: calc(50% + 1.45rem);
+  max-inline-size: min(18.3cqi, 12.5rem);
+  translate: none;
+  text-align: end;
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="causal"] > .rm-trigger .rd-label {
+  max-inline-size: min(10.2rem,14.2cqi);
+  inset-inline-start: calc(50% + 1rem);
+  inset-block-start: auto;
+  inset-block-end: calc(50% + .52rem);
+  translate: 0 0;
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="neurons"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% + 1.7rem);
+  inset-block-start: calc(50% - 2.35rem);
+  translate: 0 0;
+  max-inline-size: 6.8cqi;
+}
+.spatial-diagram .sp-canvas .sp-node:is([data-key="speech"], [data-key="uncertainty"], [data-key="active-learning"], [data-key="fairness"]) > .rm-trigger .rd-label {
+  inset-block-start: calc(50% + 1.58rem);
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="uncertainty"] > .rm-trigger .rd-label {
+  inset-inline-start: calc(50% + .33rem);
+  translate: -100% 0;
+  text-align: end;
+}
+.spatial-diagram .sp-canvas .sp-node[data-key="beliefs"] > .rm-trigger .rd-label {
+  max-inline-size: min(8cqi, calc(10.2cqi - 1.43rem - 9px));
+  inset-inline-start: calc(50% + 1.43rem);
+  inset-block-start: calc(50% - 1.94rem);
+  translate: 0 0;
+  font-size: .83rem;
+  line-height: 1.16;
+  overflow-wrap: normal;
+}
+.spatial-diagram .sp-canvas .sp-node > .rm-trigger:focus-visible {
+  outline: 0;
+}
+.spatial-diagram .sp-canvas .sp-node > .rm-trigger:focus-visible .rd-dot {
+  outline: .125rem solid var(--sp-ink);
+  outline-offset: .30rem;
+}
+
 @container spatial (max-width: 17rem) {
-  .rm-scroll { max-block-size: min(48svh, clamp(11rem, 100svh - 21.5rem, 28rem)); }
   .rm-reader-slot { --reader-block-size: 15.8rem; }
 }
-@container spatial (max-width: 14.7rem) {
-  .sp-group[data-group="beliefs"] .sp-sources { grid-template-columns: minmax(0,1fr); }
-  .sp-group[data-group="beliefs"] .sp-sources > .sp-node { grid-column: 1; }
-  .sp-group[data-group="beliefs"] .sp-sources .rm-trigger { inline-size: 100%; }
-  .spatial-diagram .sp-node[data-key="neuro-beliefs"] > .rm-trigger .rd-label { inline-size: 100%; }
-}
+
 @container spatial (min-width: 52rem) {
-  .sp-track-name { translate: 0 calc(-50% + var(--mf-title-shift,0px)); }
+  .rm-scroll { overflow: visible; }
   .rm-reader-slot {
     --reader-block-size: 11.6rem;
     --reader-follow-selection: 0;
@@ -988,77 +941,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     inset-block-start: calc(var(--rm-rim) + var(--rm-footer-start) + .15rem);
     inline-size: min(38%, 26.5rem);
     margin: 0;
-  }
-  .rm-applied { margin: .15rem .3rem 0 44.6%; }
-  .rm-applied-grid { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(9.55rem,1fr); }
-  .spatial-diagram .sp-canvas .sp-node[data-key="attention"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% + .6rem);
-    inset-block-end: calc(50% + 1.65rem);
-  }
-  .spatial-diagram .sp-canvas .sp-node:is([data-key="motion"], [data-key="spatial"], [data-key="wiring"]) > .rm-trigger .rd-label {
-    inset-block-end: calc(50% + 1.45rem);
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="wiring"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% + 1rem);
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="video"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% - .88rem);
-    inset-block-start: calc(50% + 1.16rem);
-    translate: -100% 0;
-    text-align: end;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="bias"] > .rm-trigger .rd-label {
-    inset-block-start: calc(50% + 1.46rem);
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="spatial"] > .rm-trigger .rd-label { max-inline-size: 8.5cqi; }
-  .spatial-diagram .sp-canvas .sp-node[data-key="speech"] > .rm-trigger .rd-label { max-inline-size: 8.45cqi; }
-  .spatial-diagram .sp-canvas .sp-node:is([data-key="video"], [data-key="bias"], [data-key="motion"]) > .rm-trigger .rd-label {
-    max-inline-size: 10.2cqi;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="neuro-beliefs"] > .rm-trigger .rd-label {
-    inset-inline-start: auto;
-    inset-inline-end: calc(50% - 4.6cqi);
-    inset-block-end: calc(50% + 1.45rem);
-    max-inline-size: min(18.3cqi, 12.5rem);
-    translate: none;
-    text-align: end;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="causal"] > .rm-trigger .rd-label {
-    max-inline-size: min(10.2rem,14.2cqi);
-    inset-inline-start: calc(50% + 1rem);
-    inset-block-start: auto;
-    inset-block-end: calc(50% + .52rem);
-    translate: 0 0;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="neurons"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% + 1.7rem);
-    inset-block-start: calc(50% - 2.35rem);
-    translate: 0 0;
-    max-inline-size: 6.8cqi;
-  }
-  .spatial-diagram .sp-canvas .sp-node:is([data-key="speech"], [data-key="uncertainty"], [data-key="active-learning"], [data-key="fairness"]) > .rm-trigger .rd-label {
-    inset-block-start: calc(50% + 1.58rem);
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="uncertainty"] > .rm-trigger .rd-label {
-    inset-inline-start: calc(50% + .33rem);
-    translate: -100% 0;
-    text-align: end;
-  }
-  .spatial-diagram .sp-canvas .sp-node[data-key="beliefs"] > .rm-trigger .rd-label {
-    max-inline-size: min(8cqi, calc(10.2cqi - 1.43rem - 9px));
-    inset-inline-start: calc(50% + 1.43rem);
-    inset-block-start: calc(50% - 1.94rem);
-    translate: 0 0;
-    font-size: .83rem;
-    line-height: 1.16;
-    overflow-wrap: normal;
-  }
-  .spatial-diagram .sp-canvas .sp-node > .rm-trigger:focus-visible {
-    outline: 0;
-  }
-  .spatial-diagram .sp-canvas .sp-node > .rm-trigger:focus-visible .rd-dot {
-    outline: .125rem solid var(--sp-ink);
-    outline-offset: .30rem;
   }
 }
 
@@ -1478,8 +1360,9 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
       <div class="research-title-bar"><h2 class="section-title" id="research-heading">Research interests</h2><button type="button" data-rd-motion-toggle data-pause-label="Pause animation" data-resume-label="Resume animation" hidden>Pause animation</button></div>
       <p class="research-lead">How can machine learning help us understand the brain? <span>What can the brain teach us about building learning systems that work in practice?</span></p>
 <div class="rm-board spatial-diagram" data-reader-root data-reader-default="attention" lang="en">
-  <div class="rm-scroll">
-    <div class="sp-canvas">
+  <div class="rm-scroll" role="region" aria-label="Research map" tabindex="0">
+    <div class="rm-layout">
+      <div class="sp-canvas">
       <svg class="sp-wires" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <marker id="rm-neuro-head" markerUnits="userSpaceOnUse" markerWidth="4.9" markerHeight="5.5" viewBox="0 0 8 9" refX="7.8" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9Z" fill="#b45125"/></marker>
 <marker id="rm-ml-head" markerUnits="userSpaceOnUse" markerWidth="4.9" markerHeight="5.5" viewBox="0 0 8 9" refX="7.8" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9Z" fill="#2d5fa3"/></marker>
@@ -1542,15 +1425,16 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
   <span class="rd-dot" aria-hidden="true"><svg class="mf-ring" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g class="mf-dashes"><path class="mf-arc mf-arc-ml" d="M27.7354 17.2334 A11.8 11.8 0 0 1 26.7798 20.7995"/><path class="mf-arc mf-arc-ml" d="M25.5464 22.9359 A11.8 11.8 0 0 1 22.9359 25.5464"/><path class="mf-arc mf-arc-ml" d="M20.7995 26.7798 A11.8 11.8 0 0 1 17.2334 27.7354"/><path class="mf-arc mf-arc-ml" d="M14.7666 27.7354 A11.8 11.8 0 0 1 11.2005 26.7798"/><path class="mf-arc mf-arc-ml" d="M9.0641 25.5464 A11.8 11.8 0 0 1 6.4536 22.9359"/><path class="mf-arc mf-arc-ml" d="M5.2202 20.7995 A11.8 11.8 0 0 1 4.2646 17.2334"/><path class="mf-arc mf-arc-ml" d="M4.2646 14.7666 A11.8 11.8 0 0 1 5.2202 11.2005"/><path class="mf-arc mf-arc-ml" d="M6.4536 9.0641 A11.8 11.8 0 0 1 9.0641 6.4536"/><path class="mf-arc mf-arc-ml" d="M11.2005 5.2202 A11.8 11.8 0 0 1 14.7666 4.2646"/><path class="mf-arc mf-arc-ml" d="M17.2334 4.2646 A11.8 11.8 0 0 1 20.7995 5.2202"/><path class="mf-arc mf-arc-ml" d="M22.9359 6.4536 A11.8 11.8 0 0 1 25.5464 9.0641"/><path class="mf-arc mf-arc-ml" d="M26.7798 11.2005 A11.8 11.8 0 0 1 27.7354 14.7666"/></g></svg></span><span class="rd-label"><span class="rm-word">LLM-native</span> <span class="rm-word">recommendation</span></span>
 </button></div></div>
 </section>
+      </div>
     </div>
   </div>
   <div class="rm-reader-slot">
     <section id="research-reader" data-reader-panel data-reader-tone="neuro" aria-labelledby="research-reader-title" tabindex="-1">
       <h3 id="research-reader-title" data-reader-title>Cost-sensitive attention</h3>
-      <div data-reader-body><p>Our signal detection model predicts periodic attention when the cost of focusing rises linearly. Brief bursts of focus alternate with pauses.</p><p><a href="https://arxiv.org/abs/2501.07440v3">ICLR · 2027</a></p></div>
+      <div data-reader-body><p>When is it worth paying attention in bursts? Our signal detection model predicts periodic attention when the cost of focusing rises linearly. Brief bursts of focus alternate with pauses.</p><p><a href="https://arxiv.org/abs/2501.07440v3">ICLR · 2027</a></p></div>
     </section>
   </div>
-  <template data-reader-template="decide-root" data-reader-title="Reinforcement learning" data-reader-tone="ml"><p>How can an agent learn which actions to take from their outcomes?</p></template><template data-reader-template="uncertainty" data-reader-title="Decisions under uncertainty" data-reader-tone="ml"><p>How should we weigh long-term rewards against the risk of running out early?</p></template><template data-reader-template="attention" data-reader-title="Cost-sensitive attention" data-reader-tone="neuro"><p>Our signal detection model predicts periodic attention when the cost of focusing rises linearly. Brief bursts of focus alternate with pauses.</p><p><a href="https://arxiv.org/abs/2501.07440v3">ICLR · 2027</a></p></template><template data-reader-template="speech" data-reader-title="Speech models" data-reader-tone="ml"><p>How can speech recognition handle a speaker switching between Mandarin and English?</p></template><template data-reader-template="motion" data-reader-title="Object motion &amp; self-motion" data-reader-tone="neuro"><p>When the view changes, did you move, did something in the scene move, or both?</p></template><template data-reader-template="video" data-reader-title="Image-to-video generation" data-reader-tone="ml"><p>A single frame can lead to many plausible motion sequences.</p></template><template data-reader-template="causal" data-reader-title="Causal inference" data-reader-tone="joint"><p>Tell whether the camera, objects in the scene, or both moved, and use that distinction to guide video generation from a still image.</p></template><template data-reader-template="spatial" data-reader-title="Spatial maps in the brain" data-reader-tone="neuro"><p>How does the brain keep track of where we are and where we plan to go?</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11391499/">J. Neurosci. · 2024</a></p></template><template data-reader-template="wiring" data-reader-title="Brain wiring" data-reader-tone="neuro"><p>Which cells send signals to a neuron, and where do those signals arrive?</p></template><template data-reader-template="bias" data-reader-title="Structural inductive bias" data-reader-tone="ml"><p>A model’s architecture makes some patterns easier to learn than others.</p></template><template data-reader-template="neurons" data-reader-title="Single &amp; artificial neurons" data-reader-tone="joint"><p>Can wiring and activity explain how a single neuron combines inputs and inform the design of artificial neurons? Earlier experiments in artificial networks used XOR as a starting point.</p></template><template data-reader-template="neuro-beliefs" data-reader-title="Neural representation" data-reader-tone="neuro"><p>In a virtual spatial navigation task, does brain activity track where someone thinks they are, even when that differs from their actual position?</p></template><template data-reader-template="irl" data-reader-title="Inverse reinforcement learning" data-reader-tone="ml"><p>Work backward from actions to infer an agent’s goals.</p></template><template data-reader-template="beliefs" data-reader-title="Infer beliefs from behavior" data-reader-tone="joint"><p>Use actions to estimate what an agent perceived and expected during navigation. In humans, this lets us compare which strategies and preferences explain differences across people and groups.</p><p><a href="https://www.biorxiv.org/content/10.64898/2026.10.12.758517v1.full">Example · Navigation in ASD · bioRxiv 2026</a></p></template><template data-reader-template="active-learning" data-reader-title="Active learning" data-reader-tone="ml"><p>Which task or stimulus would best distinguish competing explanations of someone’s behavior?</p></template><template data-reader-template="fairness" data-reader-title="Fairness &amp; mechanism design" data-reader-tone="ml"><p>What makes a division fair when people value its parts differently?</p></template><template data-reader-template="app-food" data-reader-title="Food traceability" data-reader-tone="applied"><p>Identify where rice and peanuts were grown from light spectra.</p><p><a href="https://doi.org/10.1016/j.foodres.2025.116131">Food Research International · 2025</a></p></template><template data-reader-template="app-chemical" data-reader-title="Chemical sensing" data-reader-tone="applied"><p>Distinguish brands from electronic-nose signals.</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6210366/">Sensors · 2018</a></p></template><template data-reader-template="app-thermal" data-reader-title="Thermal mapping" data-reader-tone="applied"><p>Estimate a furnace’s temperature field from simulations and operating data.</p><p><a href="https://doi.org/10.1016/j.energy.2025.137988">Energy · 2025</a></p></template><template data-reader-template="app-vibration" data-reader-title="Vibration control" data-reader-tone="applied"><p>Adjust actuators across several axes to reduce cutting vibrations.</p><p><a href="https://doi.org/10.1016/j.ymssp.2024.111910">Mechanical Systems and Signal Processing · 2025</a></p></template><template data-reader-template="app-medicine" data-reader-title="AI in medicine" data-reader-tone="applied"><h4>Oncology terms</h4><p>Earlier work. Rewrite unfamiliar cancer terms in plain language.</p><p class="rm-reader-links"><a href="https://doi.org/10.1200/jco.2025.43.16_suppl.10600">JCO abstract · 2025</a> <a href="https://doi.org/10.1158/1538-7445.am2025-7424">AACR abstract · 2025</a></p><h4>Clinical notes</h4><p>In progress. Distinguish a past diagnosis from a current condition and identify the supporting passage.</p></template><template data-reader-template="app-rec" data-reader-title="LLM-native recommendation" data-reader-tone="applied"><p>I work on LLM-native models and reinforcement learning for recommendation.</p></template>
+  <template data-reader-template="decide-root" data-reader-title="Reinforcement learning" data-reader-tone="ml"><p>How can an agent learn which actions to take from their outcomes?</p></template><template data-reader-template="uncertainty" data-reader-title="Decisions under uncertainty" data-reader-tone="ml"><p>How should we weigh long-term rewards against the risk of running out early?</p></template><template data-reader-template="attention" data-reader-title="Cost-sensitive attention" data-reader-tone="neuro"><p>When is it worth paying attention in bursts? Our signal detection model predicts periodic attention when the cost of focusing rises linearly. Brief bursts of focus alternate with pauses.</p><p><a href="https://arxiv.org/abs/2501.07440v3">ICLR · 2027</a></p></template><template data-reader-template="speech" data-reader-title="Speech models" data-reader-tone="ml"><p>How can speech recognition handle a speaker switching between Mandarin and English?</p></template><template data-reader-template="motion" data-reader-title="Object motion &amp; self-motion" data-reader-tone="neuro"><p>When the view changes, did you move, did something in the scene move, or both?</p></template><template data-reader-template="video" data-reader-title="Image-to-video generation" data-reader-tone="ml"><p>A single frame can lead to many plausible motion sequences.</p></template><template data-reader-template="causal" data-reader-title="Causal inference" data-reader-tone="joint"><p>Tell whether the camera, objects in the scene, or both moved, and use that distinction to guide video generation from a still image.</p></template><template data-reader-template="spatial" data-reader-title="Spatial maps in the brain" data-reader-tone="neuro"><p>How does the brain keep track of where we are and where we plan to go?</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11391499/">J. Neurosci. · 2024</a></p></template><template data-reader-template="wiring" data-reader-title="Brain wiring" data-reader-tone="neuro"><p>Which cells send signals to a neuron, and where do those signals arrive?</p></template><template data-reader-template="bias" data-reader-title="Structural inductive bias" data-reader-tone="ml"><p>A model’s architecture makes some patterns easier to learn than others.</p></template><template data-reader-template="neurons" data-reader-title="Single &amp; artificial neurons" data-reader-tone="joint"><p>Can wiring and activity explain how a single neuron combines inputs and inform the design of artificial neurons? Earlier experiments in artificial networks used XOR as a starting point.</p></template><template data-reader-template="neuro-beliefs" data-reader-title="Neural representation" data-reader-tone="neuro"><p>In a virtual spatial navigation task, does brain activity track where someone thinks they are, even when that differs from their actual position?</p></template><template data-reader-template="irl" data-reader-title="Inverse reinforcement learning" data-reader-tone="ml"><p>Work backward from actions to infer an agent’s goals.</p></template><template data-reader-template="beliefs" data-reader-title="Infer beliefs from behavior" data-reader-tone="joint"><p>Use actions to estimate what an agent perceived and expected during navigation. In humans, this lets us compare which strategies and preferences explain differences across people and groups.</p><p><a href="https://www.biorxiv.org/content/10.64898/2026.10.12.758517v1.full">Example · Navigation in ASD · bioRxiv 2026</a></p></template><template data-reader-template="active-learning" data-reader-title="Active learning" data-reader-tone="ml"><p>Which task or stimulus would best distinguish competing explanations of someone’s behavior?</p></template><template data-reader-template="fairness" data-reader-title="Fairness &amp; mechanism design" data-reader-tone="ml"><p>What makes a division fair when people value its parts differently?</p></template><template data-reader-template="app-food" data-reader-title="Food traceability" data-reader-tone="applied"><p>Identify where rice and peanuts were grown from light spectra.</p><p><a href="https://doi.org/10.1016/j.foodres.2025.116131">Food Research International · 2025</a></p></template><template data-reader-template="app-chemical" data-reader-title="Chemical sensing" data-reader-tone="applied"><p>Distinguish brands from electronic-nose signals.</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6210366/">Sensors · 2018</a></p></template><template data-reader-template="app-thermal" data-reader-title="Thermal mapping" data-reader-tone="applied"><p>Estimate a furnace’s temperature field from simulations and operating data.</p><p><a href="https://doi.org/10.1016/j.energy.2025.137988">Energy · 2025</a></p></template><template data-reader-template="app-vibration" data-reader-title="Vibration control" data-reader-tone="applied"><p>Adjust actuators across several axes to reduce cutting vibrations.</p><p><a href="https://doi.org/10.1016/j.ymssp.2024.111910">Mechanical Systems and Signal Processing · 2025</a></p></template><template data-reader-template="app-medicine" data-reader-title="AI in medicine" data-reader-tone="applied"><h4>Oncology terms</h4><p>Earlier work. Rewrite unfamiliar cancer terms in plain language.</p><p class="rm-reader-links"><a href="https://doi.org/10.1200/jco.2025.43.16_suppl.10600">JCO abstract · 2025</a> <a href="https://doi.org/10.1158/1538-7445.am2025-7424">AACR abstract · 2025</a></p><h4>Clinical notes</h4><p>In progress. Distinguish a past diagnosis from a current condition and identify the supporting passage.</p></template><template data-reader-template="app-rec" data-reader-title="LLM-native recommendation" data-reader-tone="applied"><p>I work on LLM-native models and reinforcement learning for recommendation.</p></template>
 </div>
     </section>
 
@@ -2107,7 +1991,6 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
 
   function draw() {
     const origin = canvas.getBoundingClientRect();
-    const wide = getComputedStyle(canvas).getPropertyValue('--wide').trim() === '1';
     svg.setAttribute('viewBox', `0 0 ${origin.width} ${origin.height}`);
     const local = element => {
       const b = element.getBoundingClientRect();
@@ -2155,41 +2038,26 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
     const app = middle(canvas.querySelector('.rm-applied-root'));
     const blue = at.get('decide-root');
     const right = origin.width - 4;
-    const joinBlue = {x: wide ? origin.width * .515 : right, y: wide ? blue.y : app.y - 27.5};
-    const fieldPoints = field => [...at.values()].filter(point => point.node.dataset.place === 'source-' + field);
+    const joinBlue = {x: origin.width * .515, y: blue.y};
+    const fieldPoint = field => [...at.values()].find(point => point.node.dataset.place === 'source-' + field);
     const rail = (field, path) => {
-      const points = fieldPoints(field);
       const label = headers[field];
       const ink = finalGlyph(label);
       const inkGap = 4 + Number.parseFloat(getComputedStyle(path).strokeWidth) / 2;
       const start = ink.right - origin.left + inkGap;
-      if (wide) {
-        const line = points[0].y;
-        const previous = Number.parseFloat(label.style.getPropertyValue('--mf-title-shift')) || 0;
-        const correction = (line - ink.center + origin.top) / ink.scale;
-        if (Math.abs(correction) > .04) label.style.setProperty('--mf-title-shift', previous + correction + 'px');
-        return `M${start} ${line}H${right}`;
-      }
-      label.style.removeProperty('--mf-title-shift');
-      const x = field === 'neuro' ? 4 : right;
-      const belowCaption = local(label).bottom + 4.5;
-      const lead = field === 'neuro' ? `H${Math.min(right, start + 9)}V${belowCaption}H${x}` : `H${x}`;
-      const end = field === 'ml' ? Math.max(joinBlue.y, points.at(-1).y + 5) : points.at(-1).y + 5;
-      return `M${start} ${ink.center - origin.top}${lead}V${end}` +
-        points.map(point => `M${x} ${point.y}H${point.x}`).join('');
+      const line = fieldPoint(field).y;
+      const previous = Number.parseFloat(label.style.getPropertyValue('--mf-title-shift')) || 0;
+      const correction = (line - ink.center + origin.top) / ink.scale;
+      if (Math.abs(correction) > .04) label.style.setProperty('--mf-title-shift', previous + correction + 'px');
+      return `M${start} ${line}H${right}`;
     };
     const neuronInput = (start, end) => {
-      const split = wide ? Math.sign(start.y - end.y) * end.gap * .8 : -end.gap * .58;
+      const split = Math.sign(start.y - end.y) * end.gap * .8;
       const curve = profile(start, {x: end.x, y: end.y + split});
       const arrival = limit(0, 1, t => dist(curve.point(t), end) <= end.gap + 1.8);
       return trace(curve, 0, arrival);
     };
-    const appliedEntry = () => {
-      if (wide) return trace(profile(joinBlue, app, 'y'));
-      const corner = {x: app.x, y: joinBlue.y};
-      const landing = {x: app.x, y: app.y - 14};
-      return `M${pair(joinBlue)}C${pair(corner)} ${pair(corner)} ${pair(landing)}V${app.y}`;
-    };
+    const appliedEntry = () => trace(profile(joinBlue, app, 'y'));
     const application = end => {
       const y = local(end.node.querySelector('button')).top - 4;
       const corner = Math.min(4, Math.abs(end.x - app.x) / 2);
@@ -2215,7 +2083,7 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
           d = trace(profile(start, end));
         } else if (to === 'neurons') {
           d = neuronInput(start, end);
-        } else if (kind === 'straight' || (wide && Math.abs(start.x - end.x) < 1)) {
+        } else if (kind === 'straight' || Math.abs(start.x - end.x) < 1) {
           d = `M${pair(start)}L${pair(end)}`;
         } else d = trace(profile(start, end));
       }
