@@ -697,9 +697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 
 
-.sp-header { padding-block: 1.55rem .8rem; }
 .sp-header h1 { font-family: var(--sp-serif, "Newsreader", Georgia, serif); }
-.sp-header button[hidden] { display: none; }
 .rm-board {
   --rm-rim: clamp(.66rem, 2.1vw, 1.65rem);
   --rm-footer-start: 24rem;
@@ -718,7 +716,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .rm-board [data-reader-body] p + h4 { margin-block-start: .43rem; }
 .rm-reader-links a + a { margin-inline-start: .65rem; }
 .rm-board [data-reader-title][hidden] { display: none; }
-:root[data-rd-motion-paused] [data-reader-panel] .reader-copy { animation: none; }
 .rm-trigger {
   border: 0;
   margin: 0;
@@ -793,12 +790,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .mf-arc-ml { stroke: var(--sp-blue); }
 @keyframes rm-orbit { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-rd-motion-ready] .mf-dashes { animation: rm-orbit 8.5s linear infinite; }
-  :root[data-rd-motion-paused] .mf-dashes,
-  :root[data-rd-motion-ready] .rm-trigger:focus-visible .mf-dashes { animation-play-state: paused; }
-}
-@media (any-hover: hover) and (any-pointer: fine) {
-  :root[data-rd-motion-ready] .rm-trigger:hover .mf-dashes { animation-play-state: paused; }
+  .mf-dashes { animation: rm-orbit 8.5s linear infinite; }
 }
 .sp-flow-output { display: contents; }
 .sp-node[data-key="causal"] { translate: var(--rm-flow-shift, 0px) 0; }
@@ -1065,25 +1057,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   [data-reader-panel]::before { border-block-start: 2px solid CanvasText; }
 }
 
-#research .research-title-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .35rem 1rem;
-}
-#research .research-title-bar button {
-  min-block-size: var(--target-size);
-  padding: .24rem .57rem;
-  border: 1px solid var(--rule);
-  border-radius: .35rem;
-  background: transparent;
-  color: var(--blue);
-  font: inherit;
-  font-size: .84rem;
-  cursor: pointer;
-}
-#research .research-title-bar button[hidden] { display: none; }
+.site-foot { justify-content: flex-end; }
 #research .rm-board {
   --sp-paper: var(--paper);
   --sp-board: var(--paper);
@@ -1357,7 +1331,7 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
     </section>
 
     <section id="research" tabindex="-1">
-      <div class="research-title-bar"><h2 class="section-title" id="research-heading">Research interests</h2><button type="button" data-rd-motion-toggle data-pause-label="Pause animation" data-resume-label="Resume animation" hidden>Pause animation</button></div>
+      <h2 class="section-title" id="research-heading">Research interests</h2>
       <p class="research-lead">How can machine learning help us understand the brain? <span>What can the brain teach us about building learning systems that work in practice?</span></p>
 <div class="rm-board spatial-diagram" data-reader-root data-reader-default="attention" lang="en">
   <div class="rm-scroll" role="region" aria-label="Research map" tabindex="0">
@@ -1732,7 +1706,6 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
     </section>
   </main>
   <footer class="site-foot measure">
-    <p>© 2026 Yizhou Chen</p>
     <a href="#top">Back to top
       <svg viewBox="0 0 16 16" class="arrow" aria-hidden="true"><path d="M8 14V2m-5 5 5-5 5 5"/></svg>
     </a>
@@ -2095,22 +2068,6 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
   for (const title of Object.values(headers)) observer.observe(title);
   draw();
   document.fonts.ready.then(draw);
-})();
-
-(() => {
-  const button = document.querySelector('[data-rd-motion-toggle]');
-  const media = matchMedia('(prefers-reduced-motion: no-preference)');
-  const root = document.documentElement;
-  let paused = false;
-  function reflect() {
-    button.hidden = !media.matches;
-    button.textContent = paused ? (button.dataset.resumeLabel || 'Resume animation') : (button.dataset.pauseLabel || 'Pause animation');
-    root.toggleAttribute('data-rd-motion-ready', media.matches);
-    root.toggleAttribute('data-rd-motion-paused', paused);
-  }
-  button.addEventListener('click', () => { paused = !paused; reflect(); });
-  media.addEventListener('change', reflect);
-  reflect();
 })();
 
 </script>
