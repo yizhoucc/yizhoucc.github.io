@@ -1070,6 +1070,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   font-size-adjust: none;
 }
 
+.home-mark .site-mark-art {
+  display: inline-grid;
+  inline-size: 2.25rem;
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.home-mark .site-mark-art > :is(svg, img) {
+  grid-area: 1 / 1;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.home-mark .site-mark-art > img {
+  /* Place the cropped 54-unit favicon inside the same 64-unit artboard. */
+  inline-size: 84.375%;
+  block-size: 84.375%;
+  place-self: center;
+}
+
+.site-mark-art > img,
+.site-mark-art[data-mark="simple"] > svg {
+  visibility: hidden;
+}
+
+.site-mark-art[data-mark="simple"] > img {
+  visibility: visible;
+}
+
+@media (max-width: 38rem) {
+  .home-mark .site-mark-art { inline-size: 1.95rem; }
+  .site-mark-art:not([data-mark]) > svg { visibility: hidden; }
+  .site-mark-art:not([data-mark]) > img { visibility: visible; }
+}
+
 }
 
 @layer publications-expansion {
@@ -1263,7 +1299,7 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
     <div class="measure head-row">
       <a class="skip" href="#name">Skip to content</a>
       <a class="home-mark" aria-label="Yizhou Chen, back to top" href="#top">
-        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <span class="site-mark-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
 <path d="M13.6233 15.2523 L24.7003 27.1309 A9.5125 9.5125 0 0 1 29.3809 22.7661 L18.3040 10.8875Z" fill="#2d5fa3"/>
 <circle cx="15.9636" cy="13.0699" r="6.15" fill="#2d5fa3"/>
 <path d="M36.3500 51.2500 L36.3500 35.6463 A5.2375 5.2375 0 0 1 29.9500 35.6463 L29.9500 51.2500Z" fill="#b45125"/>
@@ -1273,7 +1309,7 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
 <path d="M33.1500 31.5000 L46.2239 17.4799" fill="none" stroke="#192d43" stroke-width="1.4" stroke-linecap="butt"/>
 <circle cx="49.3816" cy="14.0938" r="4.3" fill="none" stroke="#192d43" stroke-width="1.75"/>
 <circle cx="33.1500" cy="31.5000" r="1.2825" fill="#192d43"/>
-</svg>
+</svg><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iNSA1IDU0IDU0IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0ibG9nby10aXRsZSI+Cjx0aXRsZSBpZD0ibG9nby10aXRsZSI+WUMgaWNvbjwvdGl0bGU+CjxwYXRoIGQ9Ik0xMy42MjMzIDE1LjI1MjMgTDI2Ljg2OTAgMjkuNDU2NiBBNi42MDUgNi42MDUgMCAwIDEgMzEuNTQ5NyAyNS4wOTE4IEwxOC4zMDQwIDEwLjg4NzVaIiBmaWxsPSIjMmQ1ZmEzIi8+CjxjaXJjbGUgY3g9IjE1Ljk2MzYiIGN5PSIxMy4wNjk5IiByPSI2LjE1IiBmaWxsPSIjMmQ1ZmEzIi8+CjxwYXRoIGQ9Ik0zNi4zNTAwIDUxLjI1MDAgTDM2LjM1MDAgMzcuMjc4MSBBNi42MDUgNi42MDUgMCAwIDEgMjkuOTUwMCAzNy4yNzgxIEwyOS45NTAwIDUxLjI1MDBaIiBmaWxsPSIjYjQ1MTI1Ii8+CjxjaXJjbGUgY3g9IjMzLjE1MDAiIGN5PSI1MS4yNTAwIiByPSI1Ljc1IiBmaWxsPSIjYjQ1MTI1Ii8+CjxwYXRoIGQ9Ik0zNy4zODUyIDI2Ljk1ODMgTDQ2LjE1NTcgMTcuNTUzMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTkyZDQzIiBzdHJva2Utd2lkdGg9IjIuNTUiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxjaXJjbGUgY3g9IjQ5LjM4MTYiIGN5PSIxNC4wOTM4IiByPSI0LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE5MmQ0MyIgc3Ryb2tlLXdpZHRoPSIyLjI1Ii8+CjxjaXJjbGUgY3g9IjMzLjE1MDAiIGN5PSIzMS41MDAwIiByPSI1LjY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxOTJkNDMiIHN0cm9rZS13aWR0aD0iMi41NSIvPgo8L3N2Zz4K" width="64" height="64" alt="" draggable="false"></span>
       </a>
       <nav aria-label="Primary">
         <ul>
@@ -1284,6 +1320,93 @@ body[data-pull-state="complete"] .publication-pull__opening { display: inline; }
       </nav>
     </div>
   </header>
+<script>
+(() => {
+  const art = document.querySelector('.site-mark-art');
+  if (!art) return;
+  const visual = window.visualViewport;
+  let display;
+  let nativeDensity;
+  let sampledDensity;
+  let cssDensity;
+  let pending = false;
+
+  function mediaDensity(density) {
+    if (sampledDensity === density) return cssDensity;
+    sampledDensity = cssDensity = density;
+    const resolutionAtLeast = value => matchMedia('(min-resolution: ' + value + 'dppx)').matches;
+    const same = matchMedia('(min-resolution: ' + (density * .99) + 'dppx) and (max-resolution: ' + (density * 1.01) + 'dppx)').matches;
+    if (same || !resolutionAtLeast(.25)) return cssDensity;
+
+    let low = .25;
+    let high = Math.max(4, density * 2);
+    for (let index = 0; index < 11; index++) {
+      const mid = (low + high) / 2;
+      if (resolutionAtLeast(mid)) low = mid;
+      else high = mid;
+    }
+    cssDensity = (low + high) / 2;
+    return cssDensity;
+  }
+
+  function pageZoom() {
+    if (window !== window.top || innerWidth <= 0) return 1;
+    // Some browsers keep DPR fixed when the page zoom changes. A zoomed layout
+    // can still be wider than the window or the display, both in screen units.
+    const windowWidth = outerWidth > 0 ? outerWidth : Infinity;
+    const displayWidth = screen.availWidth > 0 ? screen.availWidth : Infinity;
+    const geometry = Math.min(windowWidth, displayWidth) / innerWidth;
+    const density = window.devicePixelRatio || 1;
+    const currentDisplay = [screen.width, screen.height].join('x');
+    if (display !== currentDisplay) {
+      display = currentDisplay;
+      nativeDensity = undefined;
+      sampledDensity = undefined;
+    }
+    // Current Safari's JS DPR includes page zoom even when its CSS resolution does not.
+    const physicalDensity = mediaDensity(density);
+    const measuredScale = density / physicalDensity;
+    if (geometry < .99) return Math.min(geometry, measuredScale);
+    if (physicalDensity !== density) return measuredScale;
+    // Use DPR changes only relative to this display, never its absolute Retina scale.
+    nativeDensity ??= Math.max(1, density);
+    return Math.min(1, density / nativeDensity);
+  }
+
+  function update() {
+    pending = false;
+    const size = art.getBoundingClientRect().width * pageZoom() * (visual?.scale || 1);
+    // Keep the current mark in the one-pixel interval between the two thresholds.
+    const mark = size <= 32 ? 'simple' : size >= 33 ? 'full' : art.dataset.mark || 'full';
+    if (art.dataset.mark !== mark) art.dataset.mark = mark;
+  }
+
+  function schedule() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  function watchResolution() {
+    const density = mediaDensity(devicePixelRatio || 1);
+    const resolution = matchMedia('(min-resolution: ' + (density * .99) + 'dppx) and (max-resolution: ' + (density * 1.01) + 'dppx)');
+    resolution.addEventListener?.('change', () => {
+      sampledDensity = undefined;
+      watchResolution();
+      schedule();
+    }, {once:true});
+  }
+
+  update();
+  addEventListener('resize', schedule, {passive:true});
+  addEventListener('pageshow', schedule);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+  visual?.addEventListener('resize', schedule, {passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(art);
+  watchResolution();
+})();
+</script>
   <div class="publication-sheet-space">
 <div class="publication-sheet" data-publication-sheet>
 <main class="measure">
